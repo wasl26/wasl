@@ -1,7 +1,6 @@
-// ضع هنا عنوان مشروعك ومفتاحه العام من Supabase.
-// المفتاح المطلوب هو Publishable key (يبدأ بـ sb_publishable_)، وهو آمن في ملف عام.
+// عنوان مشروع Supabase ومفتاحه العام (Publishable)، وهو آمن في ملف عام.
 // لا تضع هنا أبدًا المفتاح السري (Secret أو service_role).
 window.WASL = {
-  url: 'ضع عنوان المشروع هنا',
-  key: 'ضع المفتاح العام هنا'
+  url: 'https://oouvpwpjqypziqupmawv.supabase.co',
+  key: 'sb_publishable_pRV70lepA8PGU6ate2Yd7g_I_HFy8WY'
 };
