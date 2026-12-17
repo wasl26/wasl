@@ -1,5 +1,5 @@
 // وصل: يستقبل التنبيهات، ويحفظ واجهة التطبيق ليفتح بسرعة
-const C = 'wasl-1';
+const C = 'wasl-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(C), big = /\.(jpg|webp|woff2|png)$/.test(u.pathname), hit = await c.match(e.request, { ignoreSearch: true });
     if (big && hit) return hit;
     try {
-      const r = await fetch(e.request);
+      const r = await fetch(e.request, big ? {} : { cache: 'no-cache' });
       if (r.ok && r.status === 200) c.put(e.request, r.clone());
       return r;
     } catch (x) { if (hit) return hit; throw x; }
