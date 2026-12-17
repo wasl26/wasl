@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وصل</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="صورة من كل منكما في اليوم، ولا تظهران إلا معًا.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dfe7e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="وصل">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(plex-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2012-2026,U+2212}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(plex-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2012-2026,U+2212}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(plex-arabic-600.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(plex-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2012-2026,U+2212}
+@font-face{font-family:"Markazi Text";font-weight:500;font-display:swap;src:url(markazi-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Markazi Text";font-weight:500;font-display:swap;src:url(markazi-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2012-2026,U+2212}
+:root{color-scheme:light;--ink:#14241f;--sub:#4a5a54;--panel:#f5f6f1;--line:#b9c4ba;--deep:#1e3b32;--on:#fff;--soft:#e1e8de;--mine:#7f9c86;--your:#d3a06a;--sky:#10211c;--nite:0;--sun:0}
+:root[data-n="1"]{color-scheme:dark;--ink:#eef2ee;--sub:#b3c0c2;--panel:#13212a;--line:#3d505a;--deep:#e6ece4;--on:#14241f;--soft:#22343d;--sky:#f3f6f4;--nite:1}
+:root[data-s=met]{--sky:#fff;--nite:0;color-scheme:light;--ink:#14241f;--sub:#4a5a54;--panel:#f8f4ec;--line:#cbbfa9;--deep:#1e3b32;--on:#fff;--soft:#ece4d5;--sun:1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#8fa5a6;color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Markazi Text","Noto Naskh Arabic",serif;font-weight:500;line-height:1.15;margin:0;text-wrap:balance}p{margin:0}
+button{font:inherit;font-weight:500;line-height:1.3;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--deep);border-color:var(--deep);color:var(--on)}button[aria-pressed=true]{background:var(--mine);border-color:var(--mine);color:#0d1a15}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e9b36f;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.in{max-width:920px;margin:auto;padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}.sub{color:var(--sub);font-size:14px}
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#8fa5a6}.scene>*{position:absolute;inset:0}
+.pic{background-position:50% 40%;background-size:cover;transition:opacity 1.2s}.pic+.pic{opacity:0}
+.nt{background:linear-gradient(#081421e0,#0b1a29a6 45%,#0b1a29c4);opacity:var(--nite);transition:opacity 2.4s}
+.fog{inset:-6%!important;background:linear-gradient(#f3f7f7eb,#f3f7f7b0 22%,#f3f7f700 38%),url(fog.webp) 50%/100% 100%;opacity:calc(1 - .72*var(--nite));transition:opacity 3s;animation:fog 46s ease-in-out infinite alternate}@keyframes fog{to{transform:translate(4%,-2%) scale(1.06)}}
+.top-sh{background:linear-gradient(#06131ab8,#06131a59 26%,#06131a00 44%);opacity:var(--sun);transition:opacity 2s}
+:root[data-s=met] .fog{opacity:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="pic" id="pA"></div><div class="pic" id="pB"></div><div class="fog"></div><div class="nt"></div><div class="top-sh"></div></div>
+<style>
+#demo{background:var(--panel);font-size:14px}#demo .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;padding-block:4px}#demo button{border:0;min-height:44px;padding:6px 8px;font-size:14px;text-decoration:underline;text-underline-offset:5px}#demo .row{gap:4px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:14px}.top b{font:500 26px/1 "Markazi Text",serif}.top,.ask{color:var(--sky);transition:color 1.5s}.top .sub,.ask .sub{color:inherit}.top button{color:inherit;border-color:currentColor;min-height:44px;padding:6px 14px;font-size:15px;border-radius:999px}.ask .sub{font-weight:500}
+#day{display:grid;gap:18px;grid-template-rows:auto 1fr auto;min-height:calc(100svh - 121px - var(--dh,0px))}
+#idea{font-size:clamp(33px,9vw,50px)}
+[data-nav="0"] body{padding-bottom:0}[data-nav="0"] #day{min-height:calc(100svh - 72px)}[data-nav="0"] .moon{width:min(64%,30svh,300px)}[data-nav="0"] .panel{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.moon{width:min(100%,39svh,440px);margin:auto}
+.pair{position:relative;display:flex;justify-content:center}
+.frame{position:relative;width:50%;aspect-ratio:1/2;min-height:0;padding:0;border:1.5px solid #fffc;border-inline-end:0;overflow:hidden;background:#ffffff24;color:#14241f;border-radius:0 999px 999px 0;transform:translateX(9px);transition:transform 1.6s cubic-bezier(.3,0,.2,1)}
+#f0{border:1.5px solid #fffc;border-left:0}#f1{border:1.5px solid #fffc;border-right:0;border-radius:999px 0 0 999px;transform:translateX(-9px)}
+.pair .frame.near,.pair #f1.near{transform:none}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.frame img.blur{filter:blur(20px);transform:scale(1.2)}
+.veil{position:absolute;inset:0;background:linear-gradient(#eef2f1c9,#f7f8f6f2 55%,#dfe7e5d9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity 2.6s .2s}
+.sealed .veil{opacity:1;transition:none}
+.msg{position:absolute;inset:0 3% 0 14%;display:grid;place-items:center;font-size:15px;font-weight:500;line-height:1.45}#f1 .msg{inset:0 14% 0 3%}
+.msg span{padding:6px 11px;border-radius:12px;background:#f7f8f4d9}.sealed .msg span{background:none}.msg span:empty{display:none}
+.ring{position:absolute;inset:-11px;width:calc(100% + 22px);height:calc(100% + 22px);transform:rotate(-90deg);pointer-events:none;fill:none;stroke:#ffd9a0;stroke-width:.9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - 100*var(--p,0));opacity:min(1,calc(var(--p,0)*9))}
+.beat #f1 .veil{animation:drift 5s ease-in-out infinite}@keyframes drift{50%{opacity:.8}}
+.hold,.hold .frame{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.holding #f1 .veil{animation:none;transition:none!important;opacity:calc(1 - .8*var(--p))!important}
+.panel{display:grid;gap:14px;align-content:start;background:var(--panel);margin:0 -20px;padding:16px 20px 20px;border-radius:26px 26px 0 0;transition:background-color 2s}
+.names{display:flex;justify-content:space-around;text-align:center;font-weight:500}.names p{width:50%;padding:0 8px;overflow-wrap:anywhere}
+#act{display:grid;gap:12px}#act .p{width:100%;min-height:56px;font-size:17px}#act .row button:not(.p){flex:1 1 auto}
+#act .three{flex-wrap:nowrap;gap:8px}#act .three button{flex:1 1 0;padding:10px 3px;font-size:15px;white-space:nowrap}
+.say{display:grid;gap:8px}.say p{font:500 23px/1.35 "Markazi Text",serif;width:fit-content;max-width:90%;padding:8px 16px;border-radius:16px;background:var(--soft);overflow-wrap:anywhere;justify-self:end}.say .m{justify-self:start;background:none;border:1px solid var(--line)}
+.fld{display:block;width:100%;min-height:52px;font:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 16px;background:var(--soft);color:var(--ink)}.fld::placeholder{color:var(--sub);opacity:1}
+#toast{position:fixed;z-index:4;inset:calc(14px + env(safe-area-inset-top,0px)) 16px auto;width:fit-content;max-width:calc(100% - 32px);margin:auto;background:var(--deep);color:var(--on);font-weight:500;border-radius:14px;padding:12px 22px;transition:transform .7s;transform:translateY(-120px)}#toast.on{transform:none}
+#fly{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}#fly i{position:absolute;border-radius:50%}.mote{background:radial-gradient(#fff6dcf2,#ffdc9b80 35%,#ffdc9b00 70%)}.rip{border:1.5px solid #fffc}
+#card{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}#card h3{font-size:25px}#act .h{font-size:30px}#act ol,#card ol{font-size:15px}
+#err{font-weight:500;background:#f6dfc8;color:#5a2c0c;border-radius:14px;padding:12px 16px}
+@media(min-width:680px){#day{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;grid-template-rows:1fr auto auto 1fr}.moon{grid-column:2;grid-row:1/5;width:min(100%,62svh,440px)}.ask{grid-row:2}.panel{grid-row:3;margin:0;border-radius:22px;padding:20px}}
+</style>
+<aside id="demo" hidden><div class="in"><span>تجربة مع طرف وهمي، ولا يُحفظ شيء</span><div class="row"><button data-a="draw">إرسال صورة جاهزة</button><button data-a="reset">إعادة</button><button data-a="exit">خروج</button></div></div></aside>
+<header class="in top"><b>وَصْل</b><span class="sub" id="date"></span><button id="sea" data-a="sea"></button></header>
+<main>
+<section id="day" class="in" data-v="day">
+<div class="ask"><p class="sub">فكرة اليوم</p><h1 id="idea"></h1></div>
+<div class="moon"><div class="pair"><button class="frame" id="f0" data-a="view" data-i="0" aria-label="نصفك"></button><button class="frame" id="f1" data-a="view" data-i="1" aria-label="نصف الطرف الآخر"></button><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg></div></div>
+<div class="panel"><div class="names" id="names"><p>أنت</p><p id="name">الطرف الآخر</p></div><div id="act" aria-live="polite"></div>
+<p id="err" role="alert" hidden></p><div id="card" hidden></div></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+</section>
+
+<style>
+.view{background:var(--panel);min-height:calc(100svh - 200px);margin-top:70px;border-radius:26px 26px 0 0;padding-block:26px 34px}
+.sum{display:flex;align-items:center;gap:14px;margin-bottom:14px}.sum b{font:500 84px/.8 "Markazi Text",serif}
+.track{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0 28px}.track i{display:block;height:100%;background:var(--mine);border-radius:9px}
+.mon{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.mon h2{font-size:30px}.mon .row{gap:8px}.mon button{font-size:14px;padding:8px 14px;min-height:44px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 5px;max-width:620px;margin:auto;text-align:center}#cal i{font-style:normal;font-size:13px;color:var(--sub)}
+.d{display:grid;gap:3px;justify-items:center;padding:0;border:0;min-height:0;border-radius:10px;font-size:13px;font-weight:400}.d.now{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.disc{display:flex;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--soft)}.disc>*{width:50%;height:100%;object-fit:cover;display:block}.disc .a{background:var(--mine)}.disc .b{background:var(--your)}
+#none{margin-top:22px;text-align:center}
+</style>
+<section class="in view" data-v="album" hidden><div class="sum"><b id="count">0</b><p>عدد الأيام التي<br>التقى فيها النصفان</p></div><p class="sub" id="goal"></p><div class="track"><i></i></div>
+<div class="mon"><h2 id="mname"></h2><div class="row"><button data-a="prev" aria-label="الشهر السابق">السابق</button><button data-a="next" aria-label="الشهر التالي">التالي</button></div></div><div id="cal"></div><p id="none" class="sub">حين تصل الصورتان، يكتمل قمر ذلك اليوم هنا.</p></section>
+
+<style>
+#set{max-width:620px;margin:auto;display:grid;gap:34px}#set section{display:grid;gap:12px}#set h2{font-size:30px}#set .two label{flex:1;display:grid;gap:4px;font-size:14px;color:var(--sub)}ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}.cred{font-size:14px}.cred a{color:inherit}
+</style>
+<section class="in view" data-v="set" hidden><div id="set"></div></section>
+</main>
+
+<style>
+nav{position:fixed;z-index:2;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);transition:background-color 2s}nav div{display:flex;max-width:460px;margin:auto}
+nav button{flex:1;border:0;border-radius:0;min-height:64px;padding:8px;font-size:16px;color:var(--sub)}nav button[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--mine)}nav button:focus-visible{outline-offset:-4px}
+dialog{border:0;color:var(--ink);background:var(--panel)}dialog::backdrop{background:#0b1714b3}
+#sheet{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:26px 26px 0 0;padding:0}#sheet .sc{background-size:cover;background-position:50% 35%;color:#fff;padding:20px 20px 34px}#sheet .sc .hd{margin-bottom:22px}#sheet .sc .hd button{color:inherit;border-color:#fff}#sheet .sc .duo{width:min(100%,400px);margin:auto;border-radius:18px;box-shadow:0 10px 34px #0006}#sheet .sc .cell{color:var(--ink)}#sheet .bd{padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px))}#sheet .bd:empty{display:none}@media(min-width:680px){#sheet{margin:auto;border-radius:26px}}
+#sheet h3,#brz h3{font-size:27px}#sheet .bd{display:grid;gap:12px}.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-bottom:14px}
+.cell{display:grid;place-items:center;width:100%;aspect-ratio:3/4;padding:8px;border:0;overflow:hidden;background:var(--soft);border-radius:0 16px 16px 0;font-size:14px;text-align:center}.cell+.cell{border-radius:16px 0 0 16px}.cell:has(img){padding:0}.cell img{width:100%;height:100%;object-fit:cover}.cell img.blur{filter:blur(18px)}.cell img.off{opacity:.35}
+#brz,#in{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:26px 26px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px))}#brz[open],#in[open]{display:grid;gap:14px}#brz .hd{margin:0}.words{display:grid;grid-template-columns:1fr 1fr;gap:10px}.words button{min-height:56px;background:var(--soft);border-color:transparent}
+#in{margin:auto;width:min(calc(100% - 40px),440px);border-radius:26px;text-align:center;padding:34px 24px 24px}#in .from{color:var(--sub)}#in .word{font:500 40px/1.25 "Markazi Text",serif;overflow-wrap:anywhere}#in .row{justify-content:center;margin-top:12px}#in .row button{flex:1}
+@media(min-width:680px){#brz{margin:auto;border-radius:26px}}
+#box{padding:0;background:#0a1210;width:100vw;height:100vh;max-width:none;max-height:none}#box img{width:100%;height:100%;object-fit:contain}#box button{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;background:#f5f6f1;color:#14241f;border:0}
+</style>
+<nav aria-label="أقسام التطبيق" hidden><div>
+<button data-a="tab" data-t="day" aria-current="page">اليوم</button>
+<button data-a="tab" data-t="album">الألبوم</button>
+<button data-a="tab" data-t="set">الإعدادات</button></div></nav>
+<div id="toast" role="status"></div><div id="fly" aria-hidden="true"></div>
+<dialog id="sheet"></dialog><dialog id="brz" aria-label="إرسال نسمة"></dialog><dialog id="in" aria-label="نسمة وصلت"></dialog>
+<dialog id="box"><img alt="الصورة بالحجم الكامل"><button data-a="close">إغلاق</button></dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
