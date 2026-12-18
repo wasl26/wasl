@@ -152,7 +152,7 @@ const CRED=SK.map(k=>{const[a,b,c,u,l]=SEA[k];return`<p>${a}، ${b}: <a href="${
 function settings(){
   if($('set').contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName)&&!busy)return;
   const p=perm(),demo=mode==='demo';
-  put($('set'),`<section><h2>التنبيهات</h2><p>${demo?'تعمل في التطبيق الحقيقي بعد الدخول برمزك.':p==='granted'?'مفعّلة على هذا الجوال.':p==='denied'?'متوقفة من إعدادات الجوال. يمكنك السماح بها من إشعارات «وصل» هناك.':p==='none'?(isIOS?'أضف «وصل» إلى الشاشة الرئيسية أولًا، ثم افتحه من أيقونته.':'هذا المتصفح لا يدعم التنبيهات.'):'غير مفعّلة بعد.'}</p>${!demo&&p==='default'?btn('notify','تفعيل التنبيهات','p'):''}</section>
+  put($('set'),`<section><h2>التنبيهات</h2><p>${demo?'تعمل في التطبيق الحقيقي بعد الدخول برمزك.':p==='granted'?'مفعّلة على هذا الجوال.':p==='denied'?'متوقفة من إعدادات الجوال. يمكنك السماح بها من إشعارات «وصل» هناك.':p==='none'?(isIOS?'أضف «وصل» إلى الشاشة الرئيسية أولًا، ثم افتحه من أيقونته.':'هذا المتصفح لا يدعم التنبيهات.'):'غير مفعّلة بعد.'}</p><div class="row">${!demo&&p==='default'?btn('notify','تفعيل التنبيهات','p'):''}${!demo&&p!=='none'&&p!=='denied'?btn('testpush','تجربة التنبيه'):''}</div></section>
 <section><h2>ساعات الهدوء</h2><p>ما يصل خلالها يُحفظ ويصلك تنبيهه عند انتهائها.</p><div class="row two"><label>من<input id="qf" class="fld" type="time" value="${esc(S.qf||'')}"></label><label>إلى<input id="qt" class="fld" type="time" value="${esc(S.qt||'')}"></label></div><div class="row">${btn('quiet','حفظ ساعات الهدوء')}${S.qf?btn('noquiet','إيقافها'):''}</div></section>
 <section><h2>النسمات ووضع «عدم الإزعاج»</h2><p>إن أردت أن تصلك حتى في هذا الوضع، فالسماح يتم من إعدادات جوالك:</p>${dnd()}</section>
 <section><h2>اسمك</h2><input id="myname" class="fld" maxlength="24" autocomplete="off" aria-label="اسمك كما يظهر للطرف الآخر" value="${esc(S.my)}"><div class="row">${btn('rename','حفظ الاسم')}</div></section>
@@ -191,14 +191,20 @@ const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.s
 async function keys(){if(S.vapid)return S.vapid;
   const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
   S.vapid=await rpc('init_push',{p_url:BASE,p_pub:b64(await crypto.subtle.exportKey('raw',k.publicKey)),p_prv:(await crypto.subtle.exportKey('jwk',k.privateKey)).d});return S.vapid}
-async function subscribe(){
-  const pub=await keys(),reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
-  const old=s?.options?.applicationServerKey;if(s&&old&&b64(old)!==pub){await s.unsubscribe();s=null}
-  s??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:un64(pub)});
-  const j=s.toJSON();await rpc('save_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}
-async function notify(){
-  const p=await Notification.requestPermission();render();if(p!=='granted')return;
-  try{await subscribe();toast('فُعّلت التنبيهات')}catch(e){console.error(e);err('لم تُفعّل التنبيهات. أعد المحاولة من الإعدادات بعد قليل.')}render()}
+const within=(p,ms,code)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code}),ms))]);
+const STEP={keys:'تجهيز المفتاح',sw:'تشغيل خدمة الخلفية',sub:'اشتراك الجوال',save:'حفظ الجوال'};
+async function subscribe(){let st='keys';
+  try{const pub=await within(keys(),15000,'timeout');st='sw';
+    const reg=await within(navigator.serviceWorker.getRegistration().then(r=>r||navigator.serviceWorker.register('sw.js')).then(()=>navigator.serviceWorker.ready),15000,'timeout');st='sub';
+    let s=await reg.pushManager.getSubscription();
+    const old=s?.options?.applicationServerKey;if(s&&old&&b64(old)!==pub){await s.unsubscribe();s=null}
+    s??=await within(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:un64(pub)}),20000,'timeout');st='save';
+    const j=s.toJSON();await rpc('save_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}
+  catch(e){throw{say:`توقف التفعيل عند: ${STEP[st]} (${String(e?.name||e?.code||'')} ${String(e?.message||'').slice(0,80)})`.trim()}}}
+async function ask(){const p=await Notification.requestPermission();render();
+  if(p!=='granted')throw{say:p==='denied'?'التنبيهات مرفوضة لهذا التطبيق في إعدادات الجوال. اسمح بها من الإعدادات ثم أعد المحاولة.':'لم يُسمح بالتنبيهات بعد. أعد المحاولة واختر «السماح».'}}
+const notify=()=>run(async()=>{await ask();await subscribe();toast('فُعّلت التنبيهات')});
+const testPush=()=>run(async()=>{if(perm()!=='granted')await ask();await subscribe();await rpc('test_push');toast('أُرسل تنبيه تجريبي، يصلك خلال ثوانٍ')});
 function live(){try{navigator.clearAppBadge?.()}catch{}keys().catch(()=>{});if(perm()==='granted')subscribe().catch(e=>console.warn(e))}
 
 /* ---------- الأفعال ---------- */
@@ -242,7 +248,7 @@ const acts={
   cell:b=>look(b.dataset.u,b.dataset.d),close:()=>$('box').close(),shut:()=>$('sheet').close(),open:b=>{sel=b.dataset.d;sheet();$('sheet').showModal();if(need.size)sign()},
   sea:()=>{const n=SK[(SK.indexOf(pick||season(day))+1)%4];pick=n===season(day)?'':n;render()},tab:b=>{tab=b.dataset.t;err();render();scrollTo(0,0)},
   prev:()=>{month=shift(month+'-01',-1).slice(0,7);render()},next:()=>{const n=shift(month+'-28',5).slice(0,7);if(n<=day.slice(0,7))month=n;render()},
-  notify,later:()=>{mem.set('later',day);render()},dnd:()=>{form.dnd=1;render()},dndno:()=>{mem.set('dnd','1');render()},
+  notify,testpush:testPush,later:()=>{mem.set('later',day);render()},dnd:()=>{form.dnd=1;render()},dndno:()=>{mem.set('dnd','1');render()},
   quiet:()=>{const a=$('qf').value,b=$('qt').value;if(!a||!b)return toast('اختر وقت البداية والنهاية');document.activeElement?.blur();prefs(S.my,a,b,'حُفظت ساعات الهدوء')},noquiet:()=>prefs(S.my,null,null,'أُوقفت ساعات الهدوء'),
   rename:()=>{const n=$('myname').value.trim();document.activeElement?.blur();if(n)prefs(n,S.qf,S.qt,'حُفظ الاسم')},
   demo,reset:demo,exit:()=>{S=blank();pend=null;mode='load';err();render();boot()},

@@ -124,6 +124,7 @@ language sql immutable set search_path = '' as $$
     when 'both' then 'اكتملت الصورتان، والضباب ينتظر لمستك'
     when 'breeze' then 'نسمة وصلت لك 🍃'
     when 'remind' then 'وَصْل اليوم ما زال ينتظر صورة'
+    when 'test' then 'هذا تنبيه تجريبي من وصل'
     else 'وصل' end $$;
 
 -- إرسال التنبيهات المستحقة عبر دالة push
@@ -340,6 +341,15 @@ begin
     quiet_from = nullif(p_from, '')::time, quiet_to = nullif(p_to, '')::time where slot = me;
 end $$;
 
+-- تنبيه تجريبي يصل إلى جوال من طلبه فقط
+create or replace function public.test_push() returns void
+language plpgsql security definer set search_path = '' as $$
+declare me smallint := private.need_slot();
+begin
+  insert into private.outbox (slot, kind, send_after) values (me, 'test', private.clock());
+  perform private.flush();
+end $$;
+
 -- ---------- الصور: مكان خاص، ولا تُقرأ صورة الآخر إلا بعد اللقاء ----------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -379,7 +389,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs')
+    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push')
   loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
