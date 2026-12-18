@@ -191,6 +191,7 @@ const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.s
 async function keys(){if(S.vapid)return S.vapid;
   const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
   S.vapid=await rpc('init_push',{p_url:BASE,p_pub:b64(await crypto.subtle.exportKey('raw',k.publicKey)),p_prv:(await crypto.subtle.exportKey('jwk',k.privateKey)).d});return S.vapid}
+const report=x=>mode==='live'&&rpc('diag',{p:{ios:isIOS,app:isApp(),perm:perm(),ctrl:!!navigator.serviceWorker?.controller,ua:navigator.userAgent.slice(0,180),...x}}).catch(()=>{});
 const within=(p,ms,code)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code}),ms))]);
 const STEP={keys:'تجهيز المفتاح',sw:'تشغيل خدمة الخلفية',sub:'اشتراك الجوال',save:'حفظ الجوال'};
 async function subscribe(){let st='keys';
@@ -199,13 +200,13 @@ async function subscribe(){let st='keys';
     let s=await reg.pushManager.getSubscription();
     const old=s?.options?.applicationServerKey;if(s&&old&&b64(old)!==pub){await s.unsubscribe();s=null}
     s??=await within(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:un64(pub)}),20000,'timeout');st='save';
-    const j=s.toJSON();await rpc('save_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}
-  catch(e){throw{say:`توقف التفعيل عند: ${STEP[st]} (${String(e?.name||e?.code||'')} ${String(e?.message||'').slice(0,80)})`.trim()}}}
-async function ask(){const p=await Notification.requestPermission();render();
+    const j=s.toJSON();await rpc('save_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});report({ev:'ok',host:new URL(j.endpoint).host})}
+  catch(e){report({ev:'fail',step:st,err:String(e?.name||e?.code||'')+' '+String(e?.message||'').slice(0,120)});throw{say:`توقف التفعيل عند: ${STEP[st]} (${String(e?.name||e?.code||'')} ${String(e?.message||'').slice(0,80)})`.trim()}}}
+async function ask(){const p=await Notification.requestPermission();render();report({ev:'ask',got:p});
   if(p!=='granted')throw{say:p==='denied'?'التنبيهات مرفوضة لهذا التطبيق في إعدادات الجوال. اسمح بها من الإعدادات ثم أعد المحاولة.':'لم يُسمح بالتنبيهات بعد. أعد المحاولة واختر «السماح».'}}
 const notify=()=>run(async()=>{await ask();await subscribe();toast('فُعّلت التنبيهات')});
 const testPush=()=>run(async()=>{if(perm()!=='granted')await ask();await subscribe();await rpc('test_push');toast('أُرسل تنبيه تجريبي، يصلك خلال ثوانٍ')});
-function live(){try{navigator.clearAppBadge?.()}catch{}keys().catch(()=>{});if(perm()==='granted')subscribe().catch(e=>console.warn(e))}
+function live(){report({ev:'open'});try{navigator.clearAppBadge?.()}catch{}keys().catch(()=>{});if(perm()==='granted')subscribe().catch(e=>console.warn(e))}
 
 /* ---------- الأفعال ---------- */
 async function run(f){if(busy)return;busy=true;seq++;err();render();try{await f();}catch(e){console.warn(e);err(explain(e))}busy=false;render();if(mode==='live')await pullState()}

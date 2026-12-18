@@ -350,6 +350,17 @@ begin
   perform private.flush();
 end $$;
 
+-- تشخيص التنبيهات: حالة الجوال فقط (دعم التنبيهات والإذن)، تُحفظ آخر 40 حالة
+create table if not exists private.diag (id bigint generated always as identity primary key, slot smallint, at timestamptz not null default now(), info jsonb);
+create or replace function public.diag(p jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me smallint := private.need_slot();
+begin
+  if length(p::text) > 2000 then return; end if;
+  insert into private.diag (slot, info) values (me, p);
+  delete from private.diag where id < (select min(id) from (select id from private.diag order by id desc limit 40) q);
+end $$;
+
 -- ---------- الصور: مكان خاص، ولا تُقرأ صورة الآخر إلا بعد اللقاء ----------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -389,7 +400,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push')
+    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push','diag')
   loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
