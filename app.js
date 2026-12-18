@@ -98,12 +98,10 @@ function day_(){
   return`${has('them',day)?'<p>وصلت صورة يخفيها الضباب، وينقشع مع صورتك.</p>':''}${btn('cam','فتح الكاميرا','p')}<div class="row">${m?.rest?btn('unrest','إلغاء يوم الراحة'):week()<2?btn('rest','ليس اليوم'):''}${bz}</div>${m?.rest?'<p class="sub">اليوم راحة، ولن يُرسل تذكير.</p>':''}`}
 
 const perm=()=>!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker?'none':Notification.permission;
-const dnd=()=>isIOS?`<ol><li>الإعدادات، ثم التركيز، ثم عدم الإزعاج.</li><li>اختر «التطبيقات» ضمن المسموح لهم.</li><li>أضف «وصل».</li></ol>`:`<ol><li>الإعدادات، ثم الإشعارات، ثم عدم الإزعاج.</li><li>اختر التطبيقات المستثناة.</li><li>أضف «وصل» أو المتصفح. تختلف الأسماء قليلًا بين الأجهزة.</li></ol>`;
 function card(){
   if(mode!=='live'||pend||tab!=='day')return'';
   const p=perm();
   if(p==='default'&&mem.get('later')!==day)return`<h3>هل تصلك التنبيهات؟</h3><p>حين تصل صورة أو نسمة، وتذكير واحد في التاسعة مساءً إن نقصت صورة. لا يظهر محتوى أي منها على شاشة القفل.</p><div class="row">${btn('notify','تفعيل التنبيهات','p')}${btn('later','ليس الآن')}</div>`;
-  if(p==='granted'&&S.them&&!mem.get('dnd'))return`<h3>وصول النسمات حتى وقت «عدم الإزعاج»؟</h3><p>القرار لك وحدك، ويتم من إعدادات الجوال.</p>${form.dnd?dnd():''}<div class="row">${form.dnd?btn('dndno','تم','p'):btn('dnd','عرض الخطوات')+btn('dndno','لا، شكرًا')}</div>`;
   return''}
 
 function render(){
@@ -116,7 +114,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(x=>x.dataset.t===tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   $('date').textContent=fmt(day,{weekday:'long',day:'numeric',month:'long'});
   $('idea').textContent=ideas[Math.floor(utc(day)/864e5)%ideas.length];$('name').textContent=S.name;$('names').hidden=!on;
-  const now=pick||season(day);paint(tab==='album'?season(month+'-15'):now);$('sea').textContent=SEA[now][0];$('sea').setAttribute('aria-label','الفصل: '+SEA[now][0]+'. اضغط لتغييره');$('sea').hidden=tab!=='day';
+  const now=season(day);paint(tab==='album'?season(month+'-15'):now);$('sea').hidden=true;root.dataset.w=tab==='album'?'':W.w||'';sky();
   setFrame(0,pend?{img:pend.url,msg:'لم تُرسل بعد'}:m?.img?{img:src(m.img),near:1}:{msg:!on?'':m?.rest?'يوم راحة':'نصفك ينتظر'});
   const bl=t?.blur&&!seen.has(day);
   setFrame(1,!on?{}:open?(t.hidden?{near:1,sealed:1,msg:'أخفاها صاحبها'}:{img:src(t.img),near:1,blur:bl,msg:bl?'لمسة لتتضح':''}):has('them',day)?{near:1,sealed:1,msg:ready?'ضغطة مطوّلة':'خلف الضباب'}:{msg:!S.them?'لم ينضم بعد':t?.rest?'يوم راحة':'لا صورة بعد'});
@@ -154,10 +152,39 @@ function settings(){
   const p=perm(),demo=mode==='demo';
   put($('set'),`<section><h2>التنبيهات</h2><p>${demo?'تعمل في التطبيق الحقيقي بعد الدخول برمزك.':p==='granted'?'مفعّلة على هذا الجوال.':p==='denied'?'متوقفة من إعدادات الجوال. يمكنك السماح بها من إشعارات «وصل» هناك.':p==='none'?(isIOS?'أضف «وصل» إلى الشاشة الرئيسية أولًا، ثم افتحه من أيقونته.':'هذا المتصفح لا يدعم التنبيهات.'):'غير مفعّلة بعد.'}</p><div class="row">${!demo&&p==='default'?btn('notify','تفعيل التنبيهات','p'):''}${!demo&&p!=='none'&&p!=='denied'?btn('testpush','تجربة التنبيه'):''}</div></section>
 <section><h2>ساعات الهدوء</h2><p>ما يصل خلالها يُحفظ ويصلك تنبيهه عند انتهائها.</p><div class="row two"><label>من<input id="qf" class="fld" type="time" value="${esc(S.qf||'')}"></label><label>إلى<input id="qt" class="fld" type="time" value="${esc(S.qt||'')}"></label></div><div class="row">${btn('quiet','حفظ ساعات الهدوء')}${S.qf?btn('noquiet','إيقافها'):''}</div></section>
-<section><h2>النسمات ووضع «عدم الإزعاج»</h2><p>إن أردت أن تصلك حتى في هذا الوضع، فالسماح يتم من إعدادات جوالك:</p>${dnd()}</section>
 <section><h2>اسمك</h2><input id="myname" class="fld" maxlength="24" autocomplete="off" aria-label="اسمك كما يظهر للطرف الآخر" value="${esc(S.my)}"><div class="row">${btn('rename','حفظ الاسم')}</div></section>
-<section><h2>خصوصيتكما</h2><p>الصور في مساحة خاصة بلا روابط عامة، ولا تُقرأ صورة الآخر قبل أن ترسلا كلاكما. صاحب حساب Supabase هو وحده من يستطيع الوصول إليها من لوحة التحكم.</p><p>احتفظ برمز دخولك، فهو يعيد لك كل شيء إن غيّرت جوالك.</p></section>
-<section class="cred"><h2>صور الفصول</h2>${CRED}</section>`)}
+<section><h2>الخلفية</h2><p>تتغير تلقائيًا حسب فصل السنة وطقس مدينتك الآن.</p><p class="sub">${esc(wxLine())}</p>${W.st==='off'||W.st==='fail'?`<div class="row">${btn('geo','استخدام موقعي')}</div>`:''}</section>
+<button class="credl" data-a="cred" aria-expanded="${!!form.cred}">صور الطبيعة وحقوقها</button>${form.cred?`<div class="cred">${CRED}</div>`:''}`)}
+
+/* ---------- الطقس ---------- */
+// الموقع يبقى في الجوال؛ تُرسل إحداثيات مقرّبة (نحو كيلومتر) إلى خدمة الطقس فقط
+let W={w:'',st:'',city:'',at:0};try{Object.assign(W,JSON.parse(mem.get('wx')||'{}'))}catch{}
+const WXN={clear:'صحو',cloud:'غائم',rain:'مطر',dust:'غبار'};
+const wxLine=()=>W.st==='off'?'الموقع غير مسموح، فالخلفية حسب الفصل فقط.':W.st==='fail'?'تعذّرت معرفة الطقس الآن، فالخلفية حسب الفصل.':W.w?`مدينتك الآن: ${W.city||'موقعك'} · ${WXN[W.w]}`:'جارٍ معرفة طقس مدينتك…';
+const code2w=(c,dust)=>dust>=150?'dust':[0,1].includes(c)?'clear':c>=51&&c<=67||c>=80&&c<=82||c>=95?'rain':'cloud';
+async function weather(la,lo){
+  const q=`latitude=${la}&longitude=${lo}`,get=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status));
+  const [f,a,g]=await Promise.allSettled([get(`https://api.open-meteo.com/v1/forecast?${q}&current=weather_code&timezone=auto`),
+    get(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=dust`),
+    W.city&&W.la===la&&W.lo===lo?Promise.resolve(null):get(`https://api.bigdatacloud.net/data/reverse-geocode-client?${q}&localityLanguage=ar`)]);
+  if(f.status!=='fulfilled')throw 0;
+  const city=g.value?(g.value.city||g.value.locality||g.value.principalSubdivision||''):W.city;
+  W={w:code2w(f.value.current.weather_code,a.value?.current?.dust||0),st:'ok',city,la,lo,at:Date.now()};mem.set('wx',JSON.stringify(W));render()}
+function locate(asked){
+  if(mode==='demo'||!navigator.geolocation||(!asked&&mem.get('geo')==='off'))return;
+  if(!asked&&W.st==='ok'&&Date.now()-W.at<18e5)return;
+  navigator.geolocation.getCurrentPosition(p=>{const la=+p.coords.latitude.toFixed(2),lo=+p.coords.longitude.toFixed(2);weather(la,lo).catch(()=>{if(!W.w){W.st='fail';render()}})},
+    e=>{if(e.code===1){mem.set('geo','off');W={w:'',st:'off',city:'',at:0};mem.set('wx',null)}else if(!W.w)W.st='fail';render()},{maximumAge:36e5,timeout:15000})}
+/* المطر والغبار يتحركان بهدوء */
+let skyK='',skyRaf=0;
+function sky(){const k=root.dataset.w;const box=document.querySelector('.wx');if(!box||k===skyK)return;skyK=k;cancelAnimationFrame(skyRaf);box.innerHTML='';
+  if(k!=='rain'&&k!=='dust')return;const c=document.createElement('canvas');box.append(c);const g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+  let w,h,P=[];const size=()=>{w=c.width=innerWidth*dpr;h=c.height=innerHeight*dpr;P=Array.from({length:k==='rain'?150:260},()=>({x:Math.random()*w,y:Math.random()*h,v:k==='rain'?(9+Math.random()*9)*dpr:(.3+Math.random()*.9)*dpr,l:(14+Math.random()*22)*dpr,a:.2+Math.random()*.5,z:(1+Math.random()*2)*dpr}))};size();addEventListener('resize',size);
+  const step=()=>{if(skyK!==k)return;g.clearRect(0,0,w,h);
+    for(const p of P){if(k==='rain'){g.strokeStyle=`rgba(225,235,242,${p.a})`;g.lineWidth=dpr;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.l*.22,p.y+p.l);g.stroke();p.y+=p.v;p.x-=p.v*.22;if(p.y>h){p.y=-p.l;p.x=Math.random()*w*1.2}}
+      else{g.fillStyle=`rgba(150,110,62,${p.a})`;g.fillRect(p.x,p.y,p.z,p.z);p.x+=p.v;p.y+=Math.sin((p.x+p.y)/90)*.3*dpr;if(p.x>w)p.x=0}}
+    if(!still()&&!document.hidden)skyRaf=requestAnimationFrame(step)};
+  step();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&skyK===k){cancelAnimationFrame(skyRaf);step()}})}
 
 /* ---------- الحركة ---------- */
 const buzz=x=>{try{navigator.vibrate?.(x)}catch{}};
@@ -206,7 +233,7 @@ async function ask(){const p=await Notification.requestPermission();render();rep
   if(p!=='granted')throw{say:p==='denied'?'التنبيهات مرفوضة لهذا التطبيق في إعدادات الجوال. اسمح بها من الإعدادات ثم أعد المحاولة.':'لم يُسمح بالتنبيهات بعد. أعد المحاولة واختر «السماح».'}}
 const notify=()=>run(async()=>{await ask();await subscribe();toast('فُعّلت التنبيهات')});
 const testPush=()=>run(async()=>{if(perm()!=='granted')await ask();await subscribe();await rpc('test_push');toast('أُرسل تنبيه تجريبي، يصلك خلال ثوانٍ')});
-function live(){report({ev:'open'});try{navigator.clearAppBadge?.()}catch{}keys().catch(()=>{});if(perm()==='granted')subscribe().catch(e=>console.warn(e))}
+function live(){report({ev:'open'});locate();try{navigator.clearAppBadge?.()}catch{}keys().catch(()=>{});if(perm()==='granted')subscribe().catch(e=>console.warn(e))}
 
 /* ---------- الأفعال ---------- */
 async function run(f){if(busy)return;busy=true;seq++;err();render();try{await f();}catch(e){console.warn(e);err(explain(e))}busy=false;render();if(mode==='live')await pullState()}
@@ -249,7 +276,7 @@ const acts={
   cell:b=>look(b.dataset.u,b.dataset.d),close:()=>$('box').close(),shut:()=>$('sheet').close(),open:b=>{sel=b.dataset.d;sheet();$('sheet').showModal();if(need.size)sign()},
   sea:()=>{const n=SK[(SK.indexOf(pick||season(day))+1)%4];pick=n===season(day)?'':n;render()},tab:b=>{tab=b.dataset.t;err();render();scrollTo(0,0)},
   prev:()=>{month=shift(month+'-01',-1).slice(0,7);render()},next:()=>{const n=shift(month+'-28',5).slice(0,7);if(n<=day.slice(0,7))month=n;render()},
-  notify,testpush:testPush,later:()=>{mem.set('later',day);render()},dnd:()=>{form.dnd=1;render()},dndno:()=>{mem.set('dnd','1');render()},
+  notify,testpush:testPush,later:()=>{mem.set('later',day);render()},geo:()=>{mem.set('geo',null);locate(true)},cred:()=>{form.cred=!form.cred;render()},
   quiet:()=>{const a=$('qf').value,b=$('qt').value;if(!a||!b)return toast('اختر وقت البداية والنهاية');document.activeElement?.blur();prefs(S.my,a,b,'حُفظت ساعات الهدوء')},noquiet:()=>prefs(S.my,null,null,'أُوقفت ساعات الهدوء'),
   rename:()=>{const n=$('myname').value.trim();document.activeElement?.blur();if(n)prefs(n,S.qf,S.qt,'حُفظ الاسم')},
   demo,reset:demo,exit:()=>{S=blank();pend=null;mode='load';err();render();boot()},
@@ -260,7 +287,7 @@ document.addEventListener('input',e=>{const{id,value}=e.target;if(id==='note'&&p
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(quiet&&e.detail){quiet=false;return}if(b&&!b.disabled)acts[b.dataset.a]?.(b,e)});
 
 function boot(){if(!ready_){mode='setup';return render()}pullState()}
-const wake=()=>{if(document.hidden)return;if(mode==='live'||mode==='load'){if(!busy)pullState()}else{const d=today();if(mode==='demo'&&d!==day)demo();else render()}};
+const wake=()=>{if(document.hidden)return;if(mode==='live')locate();if(mode==='live'||mode==='load'){if(!busy)pullState()}else{const d=today();if(mode==='demo'&&d!==day)demo();else render()}};
 setInterval(wake,20000);document.addEventListener('visibilitychange',wake);addEventListener('online',wake);
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));navigator.serviceWorker.addEventListener('message',wake)}
 render();boot();
