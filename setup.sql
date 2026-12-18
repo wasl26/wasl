@@ -174,10 +174,13 @@ begin
     insert into private.outbox (slot, kind, send_after) select s, 'remind', private.due(s::smallint) from generate_series(1, 2) s;
   end if;
   perform private.flush();
+  -- كل رد يُقرأ مرة واحدة فقط، ثم يُفصل عن التنبيه حتى لا يُحذف جهاز أعيد تسجيله
   delete from private.subs where endpoint in (
     select jsonb_array_elements_text((r.content::jsonb) -> 'gone')
     from net._http_response r join private.outbox o on o.request_id = r.id
-    where r.status_code = 200);
+    where r.status_code = 200 and r.content like '{%');
+  update private.outbox o set request_id = null
+    where request_id is not null and exists (select 1 from net._http_response r where r.id = o.request_id);
   delete from private.outbox where sent_at < private.clock() - interval '2 days';
   delete from private.tries where at < private.clock() - interval '1 day';
 end $$;
