@@ -63,6 +63,9 @@ create table if not exists private.outbox (
 );
 create table if not exists private.reminded (day date primary key);
 
+alter table public.shots add column if not exists mem_path text;
+alter table public.shots add column if not exists mem_thumb text;
+
 alter table public.members enable row level security;
 alter table public.shots enable row level security;
 alter table public.reacts enable row level security;
@@ -232,14 +235,14 @@ begin
     'them', case when b.uid is null then null else jsonb_build_object('name', b.name) end,
     'vapid', (select value from private.config where key = 'vapid_pub'),
     'mine', coalesce((select jsonb_object_agg(day, case when rest then '{"rest":true}'::jsonb else
-        jsonb_build_object('img', path, 'th', thumb, 'note', note, 'blur', blur, 'hidden', hidden) end)
+        jsonb_build_object('img', path, 'th', thumb, 'note', note, 'blur', blur, 'hidden', hidden, 'mem', mem_path, 'mem_th', mem_thumb) end)
       from public.shots where slot = me), '{}'),
     -- صورة الطرف الآخر وهمسته لا تخرجان من هنا قبل أن يرسل الطرفان
     'theirs', coalesce((select jsonb_object_agg(s.day, case
         when s.rest then '{"rest":true}'::jsonb
-        when not private.met(s.day) then '{"sealed":true}'::jsonb
+        when not private.met(s.day) then jsonb_build_object('sealed', true, 'has_mem', s.mem_path is not null)
         when s.hidden then '{"sealed":true,"hidden":true}'::jsonb
-        else jsonb_build_object('img', s.path, 'th', s.thumb, 'note', s.note, 'blur', s.blur) end)
+        else jsonb_build_object('img', s.path, 'th', s.thumb, 'note', s.note, 'blur', s.blur, 'mem', s.mem_path, 'mem_th', s.mem_thumb) end)
       from public.shots s where s.slot = t), '{}'),
     'my_reacts', coalesce((select jsonb_object_agg(day, r) from public.reacts where slot = me), '{}'),
     'their_reacts', coalesce((select jsonb_object_agg(day, r) from public.reacts where slot = t), '{}'),
@@ -344,6 +347,23 @@ begin
     quiet_from = nullif(p_from, '')::time, quiet_to = nullif(p_to, '')::time where slot = me;
 end $$;
 
+-- صورة «الذكرى»: اختيارية، من المعرض، تُرفق بصورة اليوم وتنقشع معها
+create or replace function public.set_memory(p_path text, p_thumb text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me smallint := private.need_slot(); d date := private.today(); pre text := me || '/' || d || '/';
+begin
+  if p_path is null then
+    update public.shots set mem_path = null, mem_thumb = null where slot = me and day = d;
+    return;
+  end if;
+  if not exists (select 1 from public.shots where slot = me and day = d and path is not null) then raise exception 'no_shot'; end if;
+  if p_path !~ ('^' || pre || '[0-9a-f-]{36}_m\.jpg$') or p_thumb !~ ('^' || pre || '[0-9a-f-]{36}_mt\.jpg$')
+     or (select count(*) from storage.objects where bucket_id = 'photos' and name in (p_path, p_thumb)) <> 2 then
+    raise exception 'bad_path';
+  end if;
+  update public.shots set mem_path = p_path, mem_thumb = p_thumb where slot = me and day = d;
+end $$;
+
 -- تنبيه تجريبي يصل إلى جوال من طلبه فقط
 create or replace function public.test_push() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -377,14 +397,14 @@ language sql stable security definer set search_path = '' as $$
 create or replace function private.can_see(n text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce(n like private.my_slot() || '/%', false) or exists (
-    select 1 from public.shots s where n in (s.path, s.thumb)
+    select 1 from public.shots s where n in (s.path, s.thumb, s.mem_path, s.mem_thumb)
       and s.slot = 3 - private.my_slot() and not s.hidden and private.met(s.day)) $$;
 
 -- يُحذف فقط ما لم تعد أي ذكرى تستخدمه (صورة استُبدلت أو سُحبت قبل اللقاء)
 create or replace function private.can_drop(n text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select coalesce(n like private.my_slot() || '/%', false)
-    and not exists (select 1 from public.shots s where n in (s.path, s.thumb)) $$;
+    and not exists (select 1 from public.shots s where n in (s.path, s.thumb, s.mem_path, s.mem_thumb)) $$;
 
 drop policy if exists wasl_put on storage.objects;
 drop policy if exists wasl_see on storage.objects;
@@ -403,7 +423,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push','diag')
+    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push','diag','set_memory')
   loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);

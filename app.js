@@ -93,9 +93,9 @@ function day_(){
   if(ready)return`<p>صورتاكما جاهزتان. ضغطة مطوّلة وينقشع الضباب.</p>${btn('meet','ضغطة مطوّلة لتلتقيا','p hold')}`;
   const bz=S.them?btn('breeze','إرسال نسمة'):'';
   if(open){const r=S.reacts.me[day],q=S.reacts.them[day],tn=!t.hidden&&t.note;
-    return`${tn||m.note?`<div class="say">${tn?`<p>${esc(tn)}</p>`:''}${m.note?`<p class="m">${esc(m.note)}</p>`:''}</div>`:''}<p>${REACT[q]?'وصلك: <b>'+REACT[q]+'</b>':'انقشع الضباب والتقيتما. ما ردّك؟'}</p><div class="row three">${Object.entries(REACT).map(([i,x])=>btn('react',x,'',`data-r="${i}" aria-pressed="${r===i}"`)).join('')}</div><div class="row">${bz}</div>`}
-  if(m?.img)return`<p>${S.them?'أُرسلت صورتك. لن يراها الطرف الآخر حتى يرسل صورته.':'حُفظت صورتك، وتنتظر انضمام الطرف الآخر برمزه.'}</p><div class="row">${btn('cam','تغييرها')}${btn('pull','سحبها')}${bz}</div>`;
-  return`${has('them',day)?'<p>وصلت صورة يخفيها الضباب، وينقشع مع صورتك.</p>':''}${btn('cam','فتح الكاميرا','p')}<div class="row">${m?.rest?btn('unrest','إلغاء يوم الراحة'):week()<2?btn('rest','ليس اليوم'):''}${bz}</div>${m?.rest?'<p class="sub">اليوم راحة، ولن يُرسل تذكير.</p>':''}`}
+    return`${tn||m.note?`<div class="say">${tn?`<p>${esc(tn)}</p>`:''}${m.note?`<p class="m">${esc(m.note)}</p>`:''}</div>`:''}<p>${REACT[q]?'وصلك: <b>'+REACT[q]+'</b>':'انقشع الضباب والتقيتما. ما ردّك؟'}</p>${mems(day)}<div class="row three">${Object.entries(REACT).map(([i,x])=>btn('react',x,'',`data-r="${i}" aria-pressed="${r===i}"`)).join('')}</div><div class="row">${bz}</div>`}
+  if(m?.img)return`<p>${S.them?'أُرسلت صورتك. لن يراها الطرف الآخر حتى يرسل صورته.':'حُفظت صورتك، وتنتظر انضمام الطرف الآخر برمزه.'}${t?.has_mem?' ومعها ذكرى تنتظر.':''}</p>${memRow()}<div class="row">${btn('cam','تغييرها')}${btn('pull','سحبها')}${bz}</div>`;
+  return`${has('them',day)?`<p>وصلت صورة${t?.has_mem?' ومعها ذكرى':''} يخفيها الضباب، وينقشع مع صورتك.</p>`:''}${btn('cam','فتح الكاميرا','p')}<div class="row">${m?.rest?btn('unrest','إلغاء يوم الراحة'):week()<2?btn('rest','ليس اليوم'):''}${bz}</div>${m?.rest?'<p class="sub">اليوم راحة، ولن يُرسل تذكير.</p>':''}`}
 
 const perm=()=>!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker?'none':Notification.permission;
 function card(){
@@ -144,7 +144,7 @@ function album(on){
     h+=l.includes(d)?`<button class="d${now}" data-a="open" data-d="${d}" aria-label="${fmt(d,{day:'numeric',month:'long'})}"><span class="disc">${half('me',d)}${half('them',d)}</span>${k}</button>`:`<div class="d${now}"><span class="disc"></span>${k}</div>`}
   put($('cal'),h)}
 function sheet(){const d=sel,x=shot('me',d),t=shot('them',d),q=REACT[S.reacts.them[d]],k=season(d),tn=t?.note;
-  put($('sheet'),`<div class="sc" style="background-image:linear-gradient(#06131ab3,#06131a33 45%,#06131a66),url(${k}.jpg)"><div class="hd"><div><h3>${fmt(d,{weekday:'long',day:'numeric',month:'long'})}</h3><p>${SEA[k][0]}</p></div><button data-a="shut">إغلاق</button></div><div class="duo">${cell('me',d)}${cell('them',d)}</div></div><div class="bd">${met(d)&&(x?.note||tn)?`<div class="say">${tn?`<p>${esc(tn)}</p>`:''}${x.note?`<p class="m">${esc(x.note)}</p>`:''}</div>`:''}${q&&met(d)?`<p>وصلك: <b>${q}</b></p>`:''}${x?.img&&met(d)?btn('hide',x.hidden?'إعادة صورتي إلى الألبوم':'إخفاء صورتي من الألبوم','',`data-d="${d}"`):''}</div>`)}
+  put($('sheet'),`<div class="sc" style="background-image:linear-gradient(#06131ab3,#06131a33 45%,#06131a66),url(${k}.jpg)"><div class="hd"><div><h3>${fmt(d,{weekday:'long',day:'numeric',month:'long'})}</h3><p>${SEA[k][0]}</p></div><button data-a="shut">إغلاق</button></div><div class="duo">${cell('me',d)}${cell('them',d)}</div></div><div class="bd">${met(d)?mems(d):''}${met(d)&&(x?.note||tn)?`<div class="say">${tn?`<p>${esc(tn)}</p>`:''}${x.note?`<p class="m">${esc(x.note)}</p>`:''}</div>`:''}${q&&met(d)?`<p>وصلك: <b>${q}</b></p>`:''}${x?.img&&met(d)?btn('hide',x.hidden?'إعادة صورتي إلى الألبوم':'إخفاء صورتي من الألبوم','',`data-d="${d}"`):''}</div>`)}
 
 const CRED=SK.map(k=>{const[a,b,c,u,l]=SEA[k];return`<p>${a}، ${b}: <a href="${u}" target="_blank" rel="noopener">${c}</a>، <a href="https://creativecommons.org/licenses/${l}/2.0/" target="_blank" rel="noopener">CC ${l.toUpperCase()} 2.0</a></p>`}).join('')+'<p>قُصّت الصور وأضيف إليها الضباب وتعتيم الليل.</p>';
 function settings(){
@@ -247,25 +247,37 @@ $('cam').addEventListener('change',e=>{const f=e.target.files[0];e.target.value=
 const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
 async function send(){const old=shot('me',day),note=(pend.note||'').trim().slice(0,90);
   if(both(day)){pend=null;throw{say:'ظهرت الصورتان قبل الإرسال، فبقيت صورتك الأولى.'}}
-  if(mode==='demo'){S.shots.me[day]={img:pend.url,note,blur:pend.blur};if(S.shots.them[day]?.sealed)S.shots.them[day]=DEMO;pend=null;return}
+  if(mode==='demo'){S.shots.me[day]={img:pend.url,note,blur:pend.blur,mem:old?.mem};if(S.shots.them[day]?.sealed)S.shots.them[day]=DEMO;pend=null;return}
   const slot=await rpc('get_state').then(r=>{day=r.day;return r.slot}),p=`${slot}/${day}/${uuid()}`,f=[p+'.jpg',p+'_t.jpg'];
   try{await Promise.all([[f[0],pend.b],[f[1],pend.t]].map(([n,b])=>api('/storage/v1/object/photos/'+n,{body:b,type:'image/jpeg'})));
     await rpc('send_shot',{p_path:f[0],p_thumb:f[1],p_note:note,p_blur:pend.blur})}
   catch(e){drop(f);if(e.code==='already_met')pend=null;throw e}
-  urls.set(f[0],{u:pend.url,e:Infinity});S.shots.me[day]={img:f[0],th:f[1],note,blur:pend.blur};pend=null;if(old?.img)drop([old.img,old.th])}
-async function pull(){const x=shot('me',day);if(mode!=='demo'){await rpc('withdraw');if(x?.img)drop([x.img,x.th])}delete S.shots.me[day]}
+  urls.set(f[0],{u:pend.url,e:Infinity});S.shots.me[day]={img:f[0],th:f[1],note,blur:pend.blur,mem:old?.mem,mem_th:old?.mem_th};pend=null;if(old?.img)drop([old.img,old.th])}
+async function pull(){const x=shot('me',day);if(mode!=='demo'){await rpc('withdraw');if(x?.img)drop([x.img,x.th,x.mem,x.mem_th].filter(Boolean))}delete S.shots.me[day]}
+const memRow=()=>{const m=shot('me',day);return m?.mem?`<div class="mems">${memBtn('me',day,'ذكراك')}</div><div class="row">${btn('gal','تغيير الذكرى')}${btn('unmem','إزالة الذكرى')}</div>`:`<div class="row">${btn('gal','إضافة ذكرى من الصور')}</div>`};
+const memBtn=(u,d,l)=>{const x=shot(u,d),ok=x?.mem&&!(u==='them'&&x.hidden),s=ok?src(x.mem_th||x.mem):'';if(ok)src(x.mem);return s?`<button class="mem" data-a="memv" data-u="${u}" data-d="${d}"><img alt="${l}" src="${esc(s)}">${l}</button>`:''};
+const mems=d=>{const a=memBtn('me',d,'ذكراك'),b=memBtn('them',d,'ذكرى '+esc(S.name));return a||b?`<div class="mems">${a}${b}</div>`:''};
+const lookMem=(u,d)=>{const x=shot(u,d),s=x?.mem&&src(x.mem);if(s){$('box').querySelector('img').src=s;$('box').showModal()}};
+async function setMem(f){const{b,t}=await shrink(f);const x=shot('me',day);
+  if(mode==='demo'){x.mem=URL.createObjectURL(b);return}
+  const slot=await rpc('get_state').then(r=>r.slot),p=`${slot}/${day}/${uuid()}`,n=[p+'_m.jpg',p+'_mt.jpg'];
+  try{await Promise.all([[n[0],b],[n[1],t]].map(([k,v])=>api('/storage/v1/object/photos/'+k,{body:v,type:'image/jpeg'})));await rpc('set_memory',{p_path:n[0],p_thumb:n[1]})}
+  catch(e){drop(n);throw e.code==='no_shot'?{say:'أرسل صورة اليوم أولًا، ثم أضف الذكرى.'}:e}
+  const old=[x.mem,x.mem_th].filter(Boolean);urls.set(n[0],{u:URL.createObjectURL(b),e:Infinity});urls.set(n[1],{u:URL.createObjectURL(t),e:Infinity});x.mem=n[0];x.mem_th=n[1];drop(old)}
+async function unMem(){const x=shot('me',day),old=[x.mem,x.mem_th].filter(Boolean);if(mode!=='demo'){await rpc('set_memory',{p_path:null,p_thumb:null});drop(old)}delete x.mem;delete x.mem_th}
+$('gal').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)run(()=>setMem(f))});
 const look=(u,d)=>{const x=shot(u,d);if(!x?.img)return;if(u==='them'&&x.blur&&!seen.has(d)){seen.add(d);render();return}const s=src(x.img);if(s){$('box').querySelector('img').src=s;$('box').showModal()}};
 
-const DEMO={img:'spring.jpg',blur:true,note:'كنت أفكر فيك عند الغروب'};
+const DEMO={img:'spring.jpg',blur:true,note:'كنت أفكر فيك عند الغروب',mem:'summer.jpg'};
 function demo(){S=blank();mode='demo';seq++;day=today();month=day.slice(0,7);pend=null;S.them=true;S.name='طرف وهمي';const y=shift(day,-1),z=shift(day,-2);
-  S.shots={me:{[y]:{img:'winter.jpg'},[z]:{img:'spring.jpg'}},them:{[day]:{sealed:true},[y]:{img:'autumn.jpg'},[z]:{img:'summer.jpg'}}};S.reacts={me:{},them:{[y]:'rose',[z]:'miss'}};seen.clear();opened.clear();mem.set('q','');tab='day';err();render()}
+  S.shots={me:{[y]:{img:'winter.jpg'},[z]:{img:'spring.jpg'}},them:{[day]:{sealed:true,has_mem:true},[y]:{img:'autumn.jpg'},[z]:{img:'summer.jpg'}}};S.reacts={me:{},them:{[y]:'rose',[z]:'miss'}};seen.clear();opened.clear();mem.set('q','');tab='day';err();render()}
 const prefs=(n,a,b,m)=>run(async()=>{if(mode!=='demo')await rpc('set_prefs',{p_name:n,p_from:a||'',p_to:b||''});S.my=n;S.qf=a;S.qt=b;toast(m)});
 
 const acts={
   web:()=>{form.web=1;render()},
   enter:()=>{document.activeElement?.blur();run(async()=>{if(!form.code.trim())throw{say:'اكتب رمز الدخول الذي وصلك.'};const r=await rpc('enter',{p_code:form.code,p_name:form.name});
     if(r.error)throw{say:r.error==='wait'?'محاولات كثيرة. أعد المحاولة بعد ساعة.':'الرمز غير صحيح. راجع الأحرف والأرقام.'};mode='load';form.code=''}).then(pullState)},
-  cam:()=>{err();$('cam').click()},drop:()=>{pend=null;render()},blur:()=>{pend.blur=!pend.blur;render()},breeze:breezeBox,word:b=>breeze(b.dataset.w),own:()=>breeze($('own').value),
+  cam:()=>{err();$('cam').click()},gal:()=>{err();$('gal').click()},unmem:()=>run(unMem),memv:b=>lookMem(b.dataset.u,b.dataset.d),drop:()=>{pend=null;render()},blur:()=>{pend.blur=!pend.blur;render()},breeze:breezeBox,word:b=>breeze(b.dataset.w),own:()=>breeze($('own').value),
   metoo:()=>{$('in').close();breeze('وأنا أيضًا',true)},shuti:()=>$('in').close(),shutb:()=>$('brz').close(),
   meet:(b,e)=>{if(!e.detail)meet()},send:()=>{document.activeElement?.blur();run(send)},pull:()=>run(pull),unrest:()=>run(pull),
   rest:()=>run(async()=>{if(mode!=='demo')await rpc('rest_today');S.shots.me[day]={rest:true}}),

@@ -42,6 +42,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e9b3
 [data-w=cloud] .wx{background:linear-gradient(#5d6b77d9,#7f8c96a6 40%,#8a959e66),url(fog.webp) 50%/140% 100%}
 [data-w=rain] .wx{background:linear-gradient(#25323fd0,#33424fa0 50%,#2a3743b0)}
 [data-w=dust] .wx{background:linear-gradient(#c79b62b8,#d2a97080 45%,#b98a5299)}
+.mems{display:flex;gap:12px;justify-content:center}.mem{display:grid;justify-items:center;gap:6px;border:0;background:none;color:inherit;padding:0;min-height:0;font-size:13px}.mem img,.mem span{width:74px;height:74px;border-radius:18px;object-fit:cover;background:var(--soft);display:block}.mem.off img{opacity:.35}
 .credl{display:block;margin:6px auto 0;border:0;background:none;color:inherit;opacity:.55;font-size:12px;text-decoration:underline;min-height:0;padding:6px}.cred{font-size:13px;opacity:.8}
 
 [hidden]{display:none!important}
@@ -89,7 +90,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #e9b3
 <div class="moon"><div class="pair"><button class="frame" id="f0" data-a="view" data-i="0" aria-label="نصفك"></button><button class="frame" id="f1" data-a="view" data-i="1" aria-label="نصف الطرف الآخر"></button><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg></div></div>
 <div class="panel"><div class="names" id="names"><p>أنت</p><p id="name">الطرف الآخر</p></div><div id="act" aria-live="polite"></div>
 <p id="err" role="alert" hidden></p><div id="card" hidden></div></div>
-<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>
 </section>
 
 <style>
