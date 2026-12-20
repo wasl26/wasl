@@ -62,6 +62,7 @@ create table if not exists private.outbox (
   request_id bigint
 );
 create table if not exists private.reminded (day date primary key);
+create table if not exists private.reminded2 (day date, hr smallint, primary key (day, hr));
 
 alter table public.shots add column if not exists mem_path text;
 alter table public.shots add column if not exists mem_thumb text;
@@ -163,17 +164,17 @@ begin
   perform private.flush();
 end $$;
 
--- تعمل كل خمس دقائق: تذكير التاسعة، وما تأجّل بسبب ساعات الهدوء، وتنظيف الأجهزة القديمة
+-- تعمل كل خمس دقائق: تذكير الثانية عشرة ظهرًا والسادسة مساءً، وما تأجّل بسبب ساعات الهدوء، وتنظيف الأجهزة القديمة
 create or replace function private.tick() returns void
 language plpgsql security definer set search_path = '' as $$
 declare d date := private.today(); t time := (private.clock() at time zone 'Asia/Riyadh')::time;
 begin
-  if t >= '21:00' and t < '22:00'
+  if extract(hour from t) in (12, 18)
      and (select count(*) from public.members where uid is not null) = 2
      and not exists (select 1 from public.shots where day = d and rest)
      and not private.met(d)
-     and not exists (select 1 from private.reminded where day = d) then
-    insert into private.reminded values (d);
+     and not exists (select 1 from private.reminded2 where day = d and hr = extract(hour from t)) then
+    insert into private.reminded2 values (d, extract(hour from t));
     insert into private.outbox (slot, kind, send_after) select s, 'remind', private.due(s::smallint) from generate_series(1, 2) s;
   end if;
   perform private.flush();

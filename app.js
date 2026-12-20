@@ -101,7 +101,7 @@ const perm=()=>!('Notification'in window)||!('PushManager'in window)||!navigator
 function card(){
   if(mode!=='live'||pend||tab!=='day')return'';
   const p=perm();
-  if(p==='default'&&mem.get('later')!==day)return`<h3>هل تصلك التنبيهات؟</h3><p>حين تصل صورة أو نسمة، وتذكير واحد في التاسعة مساءً إن نقصت صورة. لا يظهر محتوى أي منها على شاشة القفل.</p><div class="row">${btn('notify','تفعيل التنبيهات','p')}${btn('later','ليس الآن')}</div>`;
+  if(p==='default'&&mem.get('later')!==day)return`<h3>هل تصلك التنبيهات؟</h3><p>حين تصل صورة أو نسمة، وتذكير في الثانية عشرة ظهرًا والسادسة مساءً إن نقصت صورة. لا يظهر محتوى أي منها على شاشة القفل.</p><div class="row">${btn('notify','تفعيل التنبيهات','p')}${btn('later','ليس الآن')}</div>`;
   return''}
 
 function render(){
