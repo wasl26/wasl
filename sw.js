@@ -1,5 +1,5 @@
 // وصل: يستقبل التنبيهات، ويحفظ واجهة التطبيق ليفتح بسرعة
-const C = 'wasl-6';
+const C = 'wasl-7';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== C) await caches.delete(k);

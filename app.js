@@ -10,7 +10,7 @@ const isApp=()=>navigator.standalone===true||matchMedia('(display-mode:standalon
 const dark=()=>{const h=+new Intl.DateTimeFormat('en',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}).format(new Date());return h>=18||h<5};
 const SEA={spring:['الربيع','جبل فيترهورن','Rennett Stowe','https://www.flickr.com/photos/tomsaint/15404388871/','by'],summer:['الصيف','بحيرة أوشينن','Jorge Cancela','https://www.flickr.com/photos/jorgecancela/48346747051/','by'],autumn:['الخريف','زيرمات','mendhak','https://www.flickr.com/photos/mendhak/54199421724/','by-sa'],winter:['الشتاء','سان سيرغ','rocketheo','https://www.flickr.com/photos/rocketheo/46095432694/','by-sa']},SK=Object.keys(SEA);
 const season=d=>{const m=d.slice(5);return m>='12-21'||m<'03-20'?'winter':m<'06-21'?'spring':m<'09-22'?'summer':'autumn'};
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const ymd=x=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(x),today=()=>ymd(new Date());
 const utc=d=>new Date(d+'T12:00:00Z');
 const shift=(d,n)=>{const x=utc(d);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const fmt=(d,o)=>new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{timeZone:'UTC',...o}).format(utc(d));
@@ -48,7 +48,7 @@ async function sign(){if(signing||!need.size||mode!=='live')return;signing=true;
 /* ---------- الحالة ---------- */
 const ideas=['ضوء يمر بين الأوراق','السماء فوقك الآن','ظلك على الأرض','ورقة شجر لفتت نظرك','غيمة لها شكل','أول ضوء رأيته اليوم','زهرة أو نبتة قريبة منك','أثر الماء على شيء','القمر أو مكانه الليلة','طائر أو ما تركه خلفه','لون من الطبيعة يشبهكما','حجر أو صدفة في يدك','الطريق الذي مشيته اليوم','ما يُرى من نافذتك','شيء حرّكه الهواء','انعكاس في ماء أو زجاج','جذع شجرة من قريب','الغروب من حيث أنت','شيء أخضر وسط المدينة','مكان طبيعي تتمنى لو كنتما فيه'];
 const REACT={love:'أحببتها',rose:'وردة لك',miss:'اشتقت لك'};
-const WORDS=['اشتقت لك','في بالي الآن','صباح جميل','ليلة هادئة'];
+const WORDS=['اشتقت لك','في بالي الآن','صباح جميل','ليلة هادئة'],REPLIES=['وأنا أيضًا','أكثر','أفكر فيك','ليلة سعيدة'];
 const blank=()=>({them:false,name:'الطرف الآخر',my:'',qf:null,qt:null,vapid:null,left:5,breezes:[],shots:{me:{},them:{}},reacts:{me:{},them:{}}});
 let mode='load',S=blank(),pend=null,busy=false,month=today().slice(0,7),day=today(),tab='day',sel='',hold=0,quiet=false,toastT,seq=0,form={code:'',name:''},inbox=[],net_=true;
 const seen=new Set(),opened=new Set();
@@ -202,15 +202,25 @@ function holdOn(e){quiet=false;if(!e.target.closest?.('.hold')||hold||pend||!bot
     hold=0;p.classList.remove('holding');p.style.setProperty('--p',0);for(const n of['pointerup','pointercancel'])removeEventListener(n,off);if(on)meet()})()}
 
 /* ---------- النسمات ---------- */
-function breezeBox(){put($('brz'),`<div class="hd"><h3>نسمة إلى ${esc(S.name)}</h3><button data-a="shutb">إغلاق</button></div><p class="sub">يظهر على شاشة القفل «نسمة وصلت لك 🍃» فقط، وتُقرأ الكلمة داخل التطبيق.</p><div class="words">${WORDS.map(w=>`<button data-a="word" data-w="${w}">${w}</button>`).join('')}</div><input id="own" class="fld" maxlength="80" autocomplete="off" aria-label="كلمة منك" placeholder="أو كلمة منك"><button class="p" data-a="own">إرسال</button><p class="sub" id="left"></p>`);
+function breezeBox(){put($('brz'),`<div class="hd"><h3>نسمة إلى ${esc(S.name)}</h3><button data-a="shutb">إغلاق</button></div><p class="sub">يظهر على شاشة القفل «نسمة وصلت لك 🍃» فقط، وتُقرأ الكلمة داخل التطبيق.</p><div class="words">${WORDS.map(w=>`<button data-a="word" data-w="${w}">${w}</button>`).join('')}</div><input id="own" class="fld" maxlength="80" autocomplete="off" aria-label="كلمة منك" placeholder="أو كلمة منك"><button class="p" data-a="own">إرسال</button><p class="sub" id="left"></p><button class="lnk" data-a="log">سجل النسمات</button>`);
   $('left').textContent=S.left?`بقي لك اليوم: ${S.left} من 5`:SAY.breeze_limit;$('own').value='';$('brz').showModal()}
 async function breeze(w,reply=false){w=(w||'').trim();if(!w||busy)return;if(!reply&&!S.left){$('left').textContent=SAY.breeze_limit;return}
   $('brz').close();busy=true;err();render();
   try{if(mode==='demo'){if(!reply){S.left--;setTimeout(()=>mode==='demo'&&arrive([{id:Date.now(),body:'وأنا أيضًا',reply:true}]),3600)}}else await rpc('send_breeze',{p_body:w,p_reply:reply});ripple();toast(reply?'وصل ردّك':'أُرسلت نسمتك')}
   catch(e){err(explain(e))}busy=false;render();pullState()}
-function arrive(l){const k=l.at(-1).id;if($('in').open||document.hidden||hold||pend||inbox.at(-1)?.id===k)return;inbox=l;const can=l.some(x=>!x.reply);
-  put($('in'),`<p class="from">${l.length>1?'نسمات':'نسمة'} من ${esc(S.name)}</p>${l.map(x=>`<p class="word">${esc(x.body)}</p>`).join('')}<div class="row">${can?'<button class="p" data-a="metoo">وأنا أيضًا</button>':''}<button data-a="shuti">إغلاق</button></div>`);
-  $('in').showModal();buzz([30,80,50]);if(mode==='live')rpc('seen_breezes',{p_last:k}).catch(()=>{});try{navigator.clearAppBadge?.()}catch{}}
+function arrive(l){const k=l.at(-1).id;if($('in').open||document.hidden||hold||pend||inbox.at(-1)?.id===k)return;inbox=l;
+  put($('in'),`<p class="from">${l.length>1?'نسمات':'نسمة'} من ${esc(S.name)}</p>${l.map(x=>`<p class="word">${esc(x.body)}</p>`).join('')}<p class="sub">ردّ سريع</p><div class="words">${REPLIES.map(w=>`<button data-a="rq" data-w="${w}">${w}</button>`).join('')}</div><div class="reply"><input id="rown" class="fld" maxlength="80" autocomplete="off" aria-label="ردّك" placeholder="أو اكتب ردّك…"><button class="p" data-a="rsend">إرسال</button></div><div class="row"><button class="lnk" data-a="log">سجل النسمات</button><button data-a="shuti">إغلاق</button></div>`);
+  $('rown').value='';$('in').showModal();buzz([30,80,50]);if(mode==='live')rpc('seen_breezes',{p_last:k}).catch(()=>{});try{navigator.clearAppBadge?.()}catch{}}
+const reply=w=>{w=(w||'').trim();if(!w)return;$('in').close();breeze(w,true)};
+const hm=t=>{const[h,m]=t.slice(11,16).split(':');const n=+h%12||12;return`${n}:${m} ${+h<12?'ص':'م'}`};
+const dayName=d=>d===today()?'اليوم':d===ymd(new Date(Date.now()-864e5))?'أمس':new Date(d+'T12:00').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+async function showLog(){$('brz').close();$('in').close();const d=$('log');put(d,`<div class="hd"><h3>سجل النسمات</h3><button data-a="shutl">إغلاق</button></div><p class="sub">جارٍ التحميل…</p>`);d.showModal();
+  let l;try{l=mode==='demo'?demoLog():await rpc('breeze_log',{})}catch(e){put(d,`<div class="hd"><h3>سجل النسمات</h3><button data-a="shutl">إغلاق</button></div><p class="sub">${esc(explain(e))}</p>`);return}
+  let last='',h='';for(const x of l){const dd=x.at.slice(0,10);if(dd!==last){last=dd;h+=`<p class="lday">${esc(dayName(dd))}</p>`}
+    const who=x.mine?(x.reply?'ردّك':'أنت'):(x.reply?'ردّ '+esc(S.name):esc(S.name));
+    h+=`<div class="bub${x.mine?' me':''}"><p>${esc(x.body)}</p><small>${who} · ${hm(x.at)}${x.mine?(x.seen?' · قُرئت ✓✓':' · لم تُقرأ بعد ✓'):''}</small></div>`}
+  put(d,`<div class="hd"><h3>سجل النسمات</h3><button data-a="shutl">إغلاق</button></div><p class="sub">آخر سبعة أيام</p>${h||'<p class="sub">لا نسمات بعد.</p>'}`);d.scrollTop=d.scrollHeight}
+function demoLog(){const t=today(),y=ymd(new Date(Date.now()-864e5));return[{mine:true,body:'صباح جميل',reply:false,at:y+'T07:49',seen:true},{mine:false,body:'وصباحك أجمل',reply:true,at:y+'T08:02',seen:true},{mine:false,body:'اشتقت لك',reply:false,at:t+'T20:12',seen:true},{mine:true,body:'وأنا اشتقت لك أكثر من أمس',reply:true,at:t+'T20:13',seen:false}]}
 
 /* ---------- التنبيهات ---------- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -278,7 +288,7 @@ const acts={
   enter:()=>{document.activeElement?.blur();run(async()=>{if(!form.code.trim())throw{say:'اكتب رمز الدخول الذي وصلك.'};const r=await rpc('enter',{p_code:form.code,p_name:form.name});
     if(r.error)throw{say:r.error==='wait'?'محاولات كثيرة. أعد المحاولة بعد ساعة.':'الرمز غير صحيح. راجع الأحرف والأرقام.'};mode='load';form.code=''}).then(pullState)},
   cam:()=>{err();$('cam').click()},gal:()=>{err();$('gal').click()},unmem:()=>run(unMem),memv:b=>lookMem(b.dataset.u,b.dataset.d),drop:()=>{pend=null;render()},blur:()=>{pend.blur=!pend.blur;render()},breeze:breezeBox,word:b=>breeze(b.dataset.w),own:()=>breeze($('own').value),
-  metoo:()=>{$('in').close();breeze('وأنا أيضًا',true)},shuti:()=>$('in').close(),shutb:()=>$('brz').close(),
+  rq:b=>reply(b.dataset.w),rsend:()=>reply($('rown').value),log:showLog,shutl:()=>$('log').close(),shuti:()=>$('in').close(),shutb:()=>$('brz').close(),
   meet:(b,e)=>{if(!e.detail)meet()},send:()=>{document.activeElement?.blur();run(send)},pull:()=>run(pull),unrest:()=>run(pull),
   rest:()=>run(async()=>{if(mode!=='demo')await rpc('rest_today');S.shots.me[day]={rest:true}}),
   react:b=>run(async()=>{const r=S.reacts.me[day]===b.dataset.r?null:b.dataset.r;if(r){fly(14);buzz(40)}if(mode!=='demo')await rpc('react',{p_day:day,p_r:r});r?S.reacts.me[day]=r:delete S.reacts.me[day];

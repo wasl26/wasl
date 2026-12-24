@@ -324,6 +324,16 @@ begin
   perform private.notify((3 - me)::smallint, 'breeze');
 end $$;
 
+-- سجل آخر سبعة أيام من النسمات بين الطرفين، مع حالة القراءة
+create or replace function public.breeze_log() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare me smallint := private.need_slot();
+begin
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'mine', slot = me, 'body', body, 'reply', reply,
+      'at', to_char(at at time zone 'Asia/Riyadh', 'YYYY-MM-DD"T"HH24:MI'), 'seen', seen) order by id)
+    from public.breezes where at > private.clock() - interval '7 days'), '[]');
+end $$;
+
 create or replace function public.seen_breezes(p_last bigint) returns void
 language plpgsql security definer set search_path = '' as $$
 declare me smallint := private.need_slot();
@@ -424,7 +434,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push','diag','set_memory')
+    and p.proname in ('enter','init_push','get_state','send_shot','withdraw','rest_today','react','set_hidden','send_breeze','seen_breezes','save_sub','set_prefs','test_push','diag','set_memory','breeze_log')
   loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
